@@ -1,0 +1,70 @@
+# ===== Báo cáo & file tài liệu cá nhân =====
+BaoCao.docx
+~$*.docx
+
+# ===== Node.js (Backend & Web) =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== Environment & Secrets =====
+.env
+.env.local
+.env.*.local
+firmware/**/secrets.h
+
+# ===== Build output =====
+dist/
+build/
+*.tsbuildinfo
+
+# ===== IDE & OS =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+Icon?
+._*
+
+# ===== Python (AI Service & Training) =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.egg
+venv/
+.venv/
+env/
+.conda/
+
+# ===== AI Datasets & Cache =====
+ai/data/
+*.npy
+
+# ===== Logs & Database =====
+*.log
+logs/
+*.sqlite
+*.sqlite3
+*.db
+
+# ===== Arduino / ESP32 =====
+firmware/**/build/
+firmware/**/*.elf
+firmware/**/*.bin
+firmware/**/*.hex
+firmware/**/*.map
+
+# ===== Altium Designer temp/history =====
+PCB_Project/History/
+PCB_Project/__Previews/
+*.PrjPcb.bak
+*.SchDoc.bak
+*.PcbDoc.bak

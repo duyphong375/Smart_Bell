@@ -1,0 +1,13 @@
+{
+  "name": "smart-belt-dashboard",
+  "private": true,
+  "description": "Dashboard Smart Belt gồm frontend (React + Vite) và backend (Node.js + Express + Socket.IO + MQTT)",
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c blue,magenta \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "seed": "npm --prefix backend run seed",
+    "start": "npm --prefix backend start"
+  }
+}

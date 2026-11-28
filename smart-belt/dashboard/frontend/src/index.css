@@ -1,0 +1,293 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Token màu (shadcn/ui, HSL). Một họ xám lạnh duy nhất, mực đậm làm màu nhấn.
+  Bốn màu trạng thái (safe / caution / alarm / offline) dành riêng cho trạng thái đai.
+  Thang z-index: header 1000 (trên control Leaflet), dialog 1100, menu 1150, tooltip 1200.
+*/
+@layer base {
+  :root {
+    --background: 210 11% 96%;
+    --foreground: 206 15% 9%;
+    --card: 210 20% 99%;
+    --card-foreground: 206 15% 9%;
+    --popover: 210 20% 99%;
+    --popover-foreground: 206 15% 9%;
+    --primary: 206 15% 9%;
+    --primary-foreground: 210 11% 96%;
+    --secondary: 210 10% 92%;
+    --secondary-foreground: 206 15% 9%;
+    --muted: 210 10% 92%;
+    --muted-foreground: 208 9% 37%;
+    --accent: 210 12% 90%;
+    --accent-foreground: 206 15% 9%;
+    --destructive: 350 85% 42%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 206 12% 87%;
+    --input: 206 11% 82%;
+    --ring: 206 15% 9%;
+    --shadow: 206 30% 12%;
+
+    --safe: 145 63% 33%;
+    --safe-foreground: 150 30% 97%;
+    --caution: 45 96% 48%;
+    --caution-foreground: 206 15% 9%;
+    --alarm: 350 85% 42%;
+    --alarm-foreground: 0 0% 98%;
+    --offline: 208 8% 58%;
+    --axis-x: #2a78d6;
+    --axis-y: #eb6834;
+    --axis-z: #4a3aa7;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 204 16% 6%;
+    --foreground: 204 10% 91%;
+    --card: 206 16% 9%;
+    --card-foreground: 204 10% 91%;
+    --popover: 206 16% 10%;
+    --popover-foreground: 204 10% 91%;
+    --primary: 204 10% 91%;
+    --primary-foreground: 204 16% 6%;
+    --secondary: 206 14% 14%;
+    --secondary-foreground: 204 10% 91%;
+    --muted: 206 14% 13%;
+    --muted-foreground: 206 7% 62%;
+    --accent: 206 14% 15%;
+    --accent-foreground: 204 10% 91%;
+    --destructive: 358 75% 59%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 207 13% 17%;
+    --input: 207 12% 23%;
+    --ring: 204 10% 91%;
+    --shadow: 0 0% 0%;
+
+    --safe: 145 52% 42%;
+    --safe-foreground: 150 30% 97%;
+    --caution: 45 96% 52%;
+    --caution-foreground: 206 15% 9%;
+    --alarm: 358 75% 56%;
+    --alarm-foreground: 0 0% 98%;
+    --offline: 206 7% 46%;
+    --axis-x: #4f98ee;
+    --axis-y: #f27d4c;
+    --axis-z: #9a8cf0;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--input)) transparent;
+  }
+
+  html {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+    font-feature-settings: 'ss01';
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Khối nền nổi: bảng, bản đồ, panel cảm biến */
+  .panel {
+    @apply rounded-lg border bg-card text-card-foreground shadow-panel;
+  }
+
+  /* Archivo hẹp (trục wdth) cho tiêu đề và tên người: giống chữ biển báo công trường */
+  .page-title {
+    @apply text-3xl font-semibold tracking-[-0.02em] sm:text-4xl;
+    font-stretch: 85%;
+  }
+
+  .condensed {
+    font-stretch: 86%;
+  }
+
+  .section-title {
+    @apply text-lg font-semibold tracking-[-0.01em];
+  }
+
+  /* Số đo, mã đai, mã công nhân: JetBrains Mono, số thẳng cột */
+  .num {
+    @apply font-mono tabular-nums tracking-[-0.02em];
+  }
+}
+
+/* ---------- Ghim bản đồ ----------
+   Nằm ngoài @layer: class trạng thái được ghép động trong HTML của Leaflet divIcon */
+.map-pin {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translate(-50%, -9px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 6px;
+  font: 600 13px/1.1 'Archivo Variable', system-ui, sans-serif;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px hsl(var(--shadow) / 0.12), 0 8px 18px -8px hsl(var(--shadow) / 0.45);
+}
+
+.map-pin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  border-right: inherit;
+  border-bottom: inherit;
+  transform: rotate(45deg);
+  border-bottom-right-radius: 2px;
+}
+
+.map-pin i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--pin);
+}
+
+.map-pin--NORMAL { --pin: hsl(var(--safe)); }
+.map-pin--OFFLINE { --pin: hsl(var(--offline)); color: hsl(var(--muted-foreground)); }
+.map-pin--FALL_DETECTED { --pin: hsl(var(--caution-foreground)); background: hsl(var(--caution)); border-color: hsl(var(--caution)); color: hsl(var(--caution-foreground)); }
+.map-pin--ALERT { --pin: hsl(var(--alarm-foreground)); background: hsl(var(--alarm)); border-color: hsl(var(--alarm)); color: hsl(var(--alarm-foreground)); z-index: 1; }
+.map-pin--selected { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+/* Chỉ còn vị trí cuối (mất GPS / offline): viền đứt, mờ, để không nhầm với vị trí đang sống */
+.map-pin--stale { border-style: dashed; border-color: hsl(var(--muted-foreground)); opacity: 0.82; box-shadow: none; }
+
+.map-pin--ALERT::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9px;
+  border: 2px solid hsl(var(--alarm));
+  animation: ping 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.map-pin-icon {
+  background: none;
+  border: 0;
+}
+
+.leaflet-container {
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  background: hsl(var(--muted));
+}
+
+/* Nền bản đồ giảm màu để màu trạng thái nổi lên; chế độ tối đảo màu nền bản đồ */
+.leaflet-tile-pane {
+  filter: saturate(0.3) contrast(0.96) brightness(1.03);
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.25) brightness(0.82) contrast(0.92);
+}
+
+/* Ảnh vệ tinh giữ màu thật, kể cả ở chế độ tối */
+.map-satellite .leaflet-tile-pane,
+.dark .map-satellite .leaflet-tile-pane {
+  filter: none;
+}
+
+.map-satellite .leaflet-container {
+  background: #1d2327;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.leaflet-bar {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 1px 2px hsl(var(--shadow) / 0.1) !important;
+}
+
+.leaflet-control-attribution {
+  background: hsl(var(--card) / 0.85) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 1px 2px hsl(var(--shadow) / 0.08), 0 16px 32px -12px hsl(var(--shadow) / 0.35);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+
+@keyframes ping {
+  from { opacity: 0.9; transform: scale(0.9); }
+  to { opacity: 0; transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

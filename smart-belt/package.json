@@ -1,0 +1,29 @@
+{
+  "name": "smart-belt",
+  "private": true,
+  "description": "Đai thông minh AIoT giám sát an toàn công nhân công trình: cài đặt và chạy cùng lúc dashboard (backend, frontend), dịch vụ AI",
+  "scripts": {
+    "postinstall": "node scripts/setup.js",
+    "setup": "node scripts/setup.js",
+    "setup:ai": "node scripts/setup-ai.js",
+    "dev": "concurrently -k -n mqtt,backend,frontend,ai -c yellow,blue,magenta,green \"npm:dev:mqtt\" \"npm:dev:backend\" \"npm:dev:frontend\" \"npm:dev:ai\"",
+    "dev:mqtt": "node scripts/dev-mqtt.js",
+    "dev:backend": "npm --prefix dashboard/backend run dev",
+    "dev:frontend": "npm --prefix dashboard/frontend run dev",
+    "dev:web": "npm --prefix dashboard/frontend run dev",
+    "dev:ai": "node scripts/dev-ai.js",
+    "mqtt": "docker compose up -d",
+    "seed": "npm --prefix dashboard/backend run seed",
+    "build": "npm --prefix dashboard/frontend run build",
+    "start": "npm --prefix dashboard/backend start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "aedes": "^1.2.0"
+  }
+}

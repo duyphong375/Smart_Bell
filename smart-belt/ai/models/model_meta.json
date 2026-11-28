@@ -1,0 +1,140 @@
+{
+  "model": "fall_cnn.onnx",
+  "task": "binary FALL vs ADL",
+  "dataset": "SisFall (Sucerquia et al., 2017), CC BY 4.0",
+  "sample_rate_hz": 50,
+  "window_samples": 150,
+  "channels": [
+    "ax",
+    "ay",
+    "az",
+    "gx",
+    "gy",
+    "gz"
+  ],
+  "units": {
+    "acc": "g",
+    "gyro": "deg/s"
+  },
+  "frame": {
+    "description": "SisFall: +X right, +Y down (toward ground), +Z forward (out of belly)",
+    "up": [
+      0,
+      -1,
+      0
+    ]
+  },
+  "yaw_invariant": true,
+  "normalization": {
+    "mean": [
+      -3.0247574613895267e-05,
+      -0.7057485580444336,
+      -0.0025520629715174437,
+      0.08844350278377533,
+      0.20932330191135406,
+      0.02694656327366829,
+      1.0432780981063843,
+      35.208126068115234
+    ],
+    "std": [
+      0.47623854875564575,
+      0.5619834065437317,
+      0.4786376655101776,
+      35.472564697265625,
+      36.62873077392578,
+      35.562679290771484,
+      0.42588794231414795,
+      51.23582458496094
+    ],
+    "note": "baked into the ONNX graph"
+  },
+  "recommended_threshold": 0.95,
+  "evaluation": {
+    "recommended_threshold": 0.95,
+    "test_subjects": [
+      "SA19",
+      "SA20",
+      "SA21",
+      "SA22",
+      "SA23",
+      "SE11",
+      "SE12",
+      "SE13",
+      "SE14",
+      "SE15"
+    ],
+    "test": {
+      "0.5": {
+        "threshold": 0.5,
+        "sensitivity": 0.9916,
+        "specificity": 1.0,
+        "tp": 2589,
+        "fn": 22,
+        "tn": 10316,
+        "fp": 0,
+        "false_alarms_per_hour": 0.0
+      },
+      "0.95": {
+        "threshold": 0.95,
+        "sensitivity": 0.9893,
+        "specificity": 1.0,
+        "tp": 2583,
+        "fn": 28,
+        "tn": 10316,
+        "fp": 0,
+        "false_alarms_per_hour": 0.0
+      },
+      "0.8": {
+        "threshold": 0.8,
+        "sensitivity": 0.9908,
+        "specificity": 1.0,
+        "tp": 2587,
+        "fn": 24,
+        "tn": 10316,
+        "fp": 0,
+        "false_alarms_per_hour": 0.0
+      }
+    },
+    "test_fall_event_recall": {
+      "0.5": 1.0,
+      "0.95": 1.0,
+      "0.8": 1.0
+    },
+    "test_adl_false_positive_rate_by_activity": {
+      "D01": 0.0,
+      "D02": 0.0,
+      "D03": 0.0,
+      "D04": 0.0,
+      "D05": 0.0,
+      "D06": 0.0,
+      "D07": 0.0,
+      "D08": 0.0,
+      "D09": 0.0,
+      "D10": 0.0,
+      "D11": 0.0,
+      "D12": 0.0,
+      "D13": 0.0,
+      "D14": 0.0,
+      "D15": 0.0,
+      "D16": 0.0,
+      "D17": 0.0,
+      "D18": 0.0,
+      "D19": 0.0,
+      "F01_pre": 0.0,
+      "F02_pre": 0.0,
+      "F03_pre": 0.0,
+      "F04_pre": 0.0,
+      "F05_pre": 0.0,
+      "F06_pre": 0.0,
+      "F07_pre": 0.0,
+      "F08_pre": 0.0,
+      "F09_pre": 0.0,
+      "F10_pre": 0.0,
+      "F11_pre": 0.0,
+      "F12_pre": 0.0,
+      "F13_pre": 0.0,
+      "F14_pre": 0.0,
+      "F15_pre": 0.0
+    }
+  }
+}

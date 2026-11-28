@@ -1,0 +1,8 @@
+# Database dùng MongoDB Atlas (cloud) → chỉ còn chạy MQTT broker ở máy local
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
