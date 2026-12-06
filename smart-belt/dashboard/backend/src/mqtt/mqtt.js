@@ -52,6 +52,8 @@ const CODE_PATTERN = /^[A-Z0-9-]{3,20}$/;
 
 // Xử lý tuần tự từng đai để tránh race condition khi nhiều gói MQTT đến dồn dập lúc reconnect
 const deviceQueues = new Map();
+// Hàng đợi ghi MongoDB chạy nền riêng, không chặn luồng đẩy dữ liệu realtime lên Web
+const dbWriteQueues = new Map();
 
 function enqueueDeviceTask(code, task) {
   const prev = deviceQueues.get(code) || Promise.resolve();
@@ -61,6 +63,17 @@ function enqueueDeviceTask(code, task) {
     if (deviceQueues.get(code) === next) deviceQueues.delete(code);
   });
   return next;
+}
+
+function enqueueBackgroundDb(code, task) {
+  const prev = dbWriteQueues.get(code) || Promise.resolve();
+  const next = prev.then(task, task).catch((err) => {
+    console.error(`❌ Ghi DB nền ${code} lỗi:`, err.message);
+  });
+  dbWriteQueues.set(code, next);
+  next.finally(() => {
+    if (dbWriteQueues.get(code) === next) dbWriteQueues.delete(code);
+  });
 }
 
 async function resolveDevice(code) {
@@ -223,27 +236,16 @@ async function handleData(code, payload, device, io) {
     gpsSats,
   });
 
-  // Ghi DB: định kỳ 10 s, hoặc sớm hơn khi có vị trí mới (lần đầu có GPS / dịch chuyển > 5 m)
-  const sinceDb = Date.now() - ds.lastDbUpdate;
-  const moved = gps && (ds.savedLat === null
-    || distanceMeters(ds.savedLat, ds.savedLng, gps.lat, gps.lng) > MOVE_SAVE_METERS);
-  if (sinceDb > DB_THROTTLE_MS || (moved && sinceDb > DB_MOVE_THROTTLE_MS)) {
-    await persistDevice(code);
-  }
-
-  // Thêm samples vào buffer
+  // Thêm samples vào buffer và chạy AI trước khi làm các tác vụ ghi DB nặng
+  let prediction = null;
   if (samples && Array.isArray(samples)) {
     const window = realtimeService.addSamples(code, samples);
-
-    // Nếu đủ 150 mẫu → gọi AI
-    let prediction = null;
     const generation = ds.generation;
     if (window) {
       prediction = await aiService.predict(window);
     }
 
-    // Gửi mẫu cảm biến cho web MỖI giây (vẽ biểu đồ x/y/z); label/probability = null
-    // khi AI chưa có kết quả (2 giây đầu, chưa đủ cửa sổ 150 mẫu)
+    // Gửi mẫu cảm biến cho web ngay lập tức (không chờ ghi MongoDB Atlas)
     if (io) {
       io.emit('device:sensor', {
         code,
@@ -253,6 +255,9 @@ async function handleData(code, payload, device, io) {
       });
     }
 
+    // Lưu lịch sử ngắn hạn vào RAM để client mới mở trang thấy đồ thị ngay lập tức
+    realtimeService.recordSensorSnapshot(code, samples, prediction);
+
     // Xử lý kết quả prediction
     if (prediction) {
       await alertService.handlePrediction(code, prediction, generation);
@@ -260,18 +265,25 @@ async function handleData(code, payload, device, io) {
 
     // Nếu còi đang kêu do nghi ngã/báo ngã mà chỉ số & trục Z đã ổn định trở lại → tự tắt còi
     await alertService.checkAutoSilenceOnStableZ(code, samples);
-
-    // Lưu lịch sử ngắn hạn vào RAM để client mới mở trang thấy đồ thị ngay lập tức
-    realtimeService.recordSensorSnapshot(code, samples, prediction);
-
-    // Lưu lịch sử cảm biến nhận qua MQTT (tóm tắt 5 s / bản ghi)
-    await telemetryService.recordMqtt(device, {
-      ts: payload.ts, battery, gps, gpsSats, samples, prediction,
-    });
   }
 
-  // Gửi device update cho web
+  // Gửi device update cho web ngay lập tức
   alertService.emitDeviceUpdate(code);
+
+  // Đẩy việc ghi trạng thái Device & Telemetry MQTT xuống DB sang hàng đợi nền
+  const sinceDb = Date.now() - ds.lastDbUpdate;
+  const moved = gps && (ds.savedLat === null
+    || distanceMeters(ds.savedLat, ds.savedLng, gps.lat, gps.lng) > MOVE_SAVE_METERS);
+  if (sinceDb > DB_THROTTLE_MS || (moved && sinceDb > DB_MOVE_THROTTLE_MS)) {
+    ds.lastDbUpdate = Date.now();
+    enqueueBackgroundDb(code, () => persistDevice(code));
+  }
+
+  if (samples && Array.isArray(samples)) {
+    enqueueBackgroundDb(code, () => telemetryService.recordMqtt(device, {
+      ts: payload.ts, battery, gps, gpsSats, samples, prediction,
+    }));
+  }
 }
 
 /**

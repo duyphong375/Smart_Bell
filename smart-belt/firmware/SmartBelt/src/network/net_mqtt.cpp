@@ -92,10 +92,11 @@ void networkSetup() {
   snprintf(g_topicCmd,    sizeof(g_topicCmd),    "smartbelt/%s/cmd",    DEVICE_CODE);
 
   WiFi.mode(WIFI_STA);
-  WiFi.setSleep(true); // Modem-sleep giảm chu kỳ phát RF liên tục để hạn chế nhiễu sang GPS NEO-M10
+  WiFi.setSleep(false); // Tắt Modem-sleep để Windows Hotspot không giữ gói TCP 4-6 s làm lag realtime
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   WiFi.setTxPower(WIFI_TX_POWER);
+  g_wifiClient.setNoDelay(true);
 
   Serial.printf("📶 Kết nối Laptop Hotspot \"%s\" (server %s)...\n", WIFI_SSID, MQTT_SERVER);
   uint32_t t0 = millis();
@@ -123,6 +124,7 @@ void networkMqttTask(void*) {
   uint32_t lastWifiAttempt = 0;
   uint32_t lastMqttAttempt = 0;
   uint32_t mqttRetryMs     = 3000;
+  uint8_t  pubFailStreak   = 0;
   char     pendingEvent[8] = "";
   uint64_t pendingEventTs  = 0;
 
@@ -199,9 +201,17 @@ void networkMqttTask(void*) {
       // 3. Gửi dữ liệu cảm biến 50 mẫu/lô
       SensorBatch batch;
       if (popSensorBatch(batch)) {
-        if (!publishBatchMqtt(batch)) {
+        if (publishBatchMqtt(batch)) {
+          pubFailStreak = 0;
+        } else {
+          pubFailStreak++;
           recordMqttBatchDropped();
           Serial.println("❌ Publish MQTT thất bại");
+          if (pubFailStreak >= 3) {
+            pubFailStreak = 0;
+            Serial.println("🔄 Reset kết nối MQTT do gửi thất bại liên tiếp");
+            g_mqtt.disconnect();
+          }
         }
       }
     } else {

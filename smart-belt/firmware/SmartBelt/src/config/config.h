@@ -29,7 +29,7 @@
   #define DEVICE_API_KEY  ""                  // Trùng DEVICE_API_KEY trong backend/.env (trống = không kiểm tra)
 #endif
 #ifndef WIFI_TX_POWER
-  #define WIFI_TX_POWER   WIFI_POWER_11dBm    // Giảm công suất Wi-Fi vừa đủ tầm Hotspot để bớt nhiễu RF sang NEO-M10
+  #define WIFI_TX_POWER   WIFI_POWER_17dBm    // Công suất Wi-Fi đủ khỏe, ổn định gói MQTT ~2 KB qua Hotspot
 #endif
 
 constexpr uint32_t HTTP_INTERVAL_MS = 5000;
@@ -37,9 +37,9 @@ constexpr uint32_t HTTP_INTERVAL_MS = 5000;
 // ===================== CHÂN NỐI PHẦN CỨNG (Sche.SchDoc / PCB3_Final) =====================
 #define PIN_SDA         21     // MPU6050 SDA
 #define PIN_SCL         22     // MPU6050 SCL
-#define PIN_GPS_RX      16     // ESP32 RX2 <- TX của u-blox NEO-M10
-#define PIN_GPS_TX      17     // ESP32 TX2 -> RX của u-blox NEO-M10
-#define GPS_BAUD        9600   // Tốc độ UART của module GPS hiện tại (tự dò sang 38400/115200 nếu khác baud)
+#define PIN_GPS_RX      16     // ESP32 RX2 <- TX của GPS u-blox (NEO-6M / NEO-8M / NEO-M10)
+#define PIN_GPS_TX      17     // ESP32 TX2 -> RX của GPS u-blox (NEO-6M / NEO-8M / NEO-M10)
+#define GPS_BAUD        38400  // Mặc định chuẩn u-blox NEO-M10 (tự dò sang 9600/115200 nếu mạch khác baud)
 #define PIN_BUTTON      0      // Nút SOS/CANCEL (nút BOOT trên ESP32), nối GND
 #define PIN_LED         2      // LED onboard
 
@@ -66,7 +66,7 @@ constexpr int8_t  AXIS_SIGN[3] = {1, 1, 1};
 // Core 1: Cảm biến thời gian thực & An toàn (không bị nghẽn bởi Wi-Fi/MQTT/HTTP)
 #define PRIO_SENSOR_TASK    4 // 50 Hz MPU6050 sampling
 #define PRIO_SAFETY_TASK    3 // Nút SOS/CANCEL & LED phản hồi < 10 ms
-#define PRIO_GPS_TASK       2 // Đọc UART2 u-blox NEO-M10 liên tục
+#define PRIO_GPS_TASK       2 // Đọc UART2 GPS u-blox liên tục
 
 // Core 0: Âm thanh I2S, MQTT & HTTP đồng bộ giờ
 #define PRIO_AUDIO_TASK     3 // Còi hú I2S qua DMA

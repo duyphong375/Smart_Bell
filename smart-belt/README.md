@@ -242,7 +242,6 @@ Trên Windows, toàn bộ script `.bat` nằm gọn trong thư mục `Khoidong/`
 | `01-cai-dat.bat` | Cài đặt Node.js, `.env`, Python AI và mở Firewall (nếu chạy Admin) |
 | `02-khoi-dong.bat` | Kiểm tra Hotspot & khởi động đồng thời MQTT (`1883`), Backend (`4000`), Web (`5173`), AI (`8000`) và mở trình duyệt |
 | `03-tat-he-thong.bat` | Dừng toàn bộ dịch vụ Smart Belt (giải phóng cổng `1883`, `4000`, `5173`, `8000`) |
-| `04-tao-du-lieu-mau.bat` | Tạo lại dữ liệu mẫu mặc định (`npm run seed`) |
 
 Hoặc chạy bằng lệnh npm:
 

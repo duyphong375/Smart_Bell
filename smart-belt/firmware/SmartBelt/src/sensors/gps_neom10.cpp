@@ -136,7 +136,7 @@ namespace {
   }
 
   void gpsAutoBaud() {
-    static const uint32_t BAUDS[] = {9600, 38400, 115200, 57600, 19200, 4800};
+    static const uint32_t BAUDS[] = {38400, 9600, 115200, 57600, 19200, 4800};
     static const size_t NUM_BAUDS = sizeof(BAUDS) / sizeof(BAUDS[0]);
     static uint8_t idx = 0;
     static bool initialized = false;
@@ -156,7 +156,7 @@ namespace {
 
     if (g_gps.passedChecksum() > 0) {
       g_baudLocked = true;
-      Serial.printf("✅ GPS NEO-M10: nhận NMEA hợp lệ ở %lu baud\n", (unsigned long)g_currentBaud);
+      Serial.printf("✅ GPS: nhận NMEA hợp lệ ở %lu baud\n", (unsigned long)g_currentBaud);
       return;
     }
 
@@ -199,12 +199,23 @@ namespace {
     Serial2.write(ck, sizeof(ck));
   }
 
-  // Bật đèn LED PPS (TIMEPULSE 1 Hz, sáng 100 ms khi đã fix, tắt khi chưa fix) qua UBX-CFG-VALSET
-  void gpsConfigureTimepulse() {
+  // Cấu hình chế độ Pedestrian + TIMEPULSE 1 Hz tương thích cả NEO-6M/8M (CFG-NAV5) và NEO-M10 (CFG-VALSET)
+  void gpsConfigureReceiver() {
     static bool configured = false;
     if (configured || !g_baudLocked) return;
     configured = true;
 
+    // 1) UBX-CFG-NAV5 (0x06 0x24, 36 byte) cho NEO-6M / NEO-8M: đặt dynModel = 3 (Pedestrian)
+    //    (NEO-6M/8M mặc định đã bật sẵn LED TIMEPULSE 1 Hz khi có fix; NEO-M10 tự bỏ qua gói này)
+    uint8_t nav5Cfg[36] = {};
+    nav5Cfg[0] = 0x01; // mask LSB: bit 0 = apply dynModel
+    nav5Cfg[1] = 0x00;
+    nav5Cfg[2] = 0x03; // dynModel = 3 (PEDESTRIAN)
+    nav5Cfg[3] = 0x03; // fixMode = 3 (Auto 2D/3D)
+    writeUbxPacket(0x06, 0x24, nav5Cfg, sizeof(nav5Cfg));
+
+    // 2) UBX-CFG-VALSET (0x06 0x8A) cho NEO-M10: bật TIMEPULSE 1 Hz (sáng 100 ms khi fix) + Pedestrian
+    //    (NEO-6M/8M tự bỏ qua gói này)
     const uint8_t tp1Config[] = {
       0x00, 0x01, 0x00, 0x00,                         // version=0, layer=RAM (0x01)
       0x07, 0x00, 0x05, 0x10, 0x01,                   // CFG-TP-TP1_ENA = 1
@@ -218,13 +229,14 @@ namespace {
       0x02, 0x00, 0x05, 0x40, 0x40, 0x42, 0x0F, 0x00, // CFG-TP-PERIOD_TP1 = 1000000 us
       0x04, 0x00, 0x05, 0x40, 0x00, 0x00, 0x00, 0x00, // CFG-TP-LEN_TP1 = 0 us (tắt khi chưa fix)
       0x03, 0x00, 0x05, 0x40, 0x40, 0x42, 0x0F, 0x00, // CFG-TP-PERIOD_LOCK_TP1 = 1000000 us (1 Hz)
-      0x05, 0x00, 0x05, 0x40, 0xA0, 0x86, 0x01, 0x00  // CFG-TP-LEN_LOCK_TP1 = 100000 us (100 ms khi fix)
+      0x05, 0x00, 0x05, 0x40, 0xA0, 0x86, 0x01, 0x00, // CFG-TP-LEN_LOCK_TP1 = 100000 us (100 ms khi fix)
+      0x21, 0x00, 0x11, 0x20, 0x03                    // CFG-NAVSPG-DYNMODEL = 3 (PEDESTRIAN)
     };
     writeUbxPacket(0x06, 0x8A, tp1Config, sizeof(tp1Config));
-    Serial.println("💡 GPS: đã bật TIMEPULSE 1 Hz (đèn xanh nháy khi có fix)");
+    Serial.println("💡 GPS: đã cấu hình Pedestrian + TIMEPULSE 1 Hz (tương thích NEO-6M/8M/M10)");
   }
 
-  // Gửi giờ UTC (từ NTP/Backend) + tọa độ vùng sơ bộ xuống NEO-M10 qua TX2 để rút ngắn Cold Start
+  // Gửi giờ UTC (từ NTP/Backend) + tọa độ vùng sơ bộ xuống NEO-8M/M10 qua TX2 để rút ngắn Cold Start
   void gpsMaybeSendAiding() {
     static bool sentOnce = false;
     static uint32_t lastSentMs = 0;
@@ -258,14 +270,6 @@ namespace {
 
     // Tọa độ tham khảo khu vực Đà Nẵng (bán kính 100 km) để thu hẹp tìm vệ tinh, không khóa cứng vị trí
     if (!sentOnce) {
-      // Cấu hình RAM trên NEO-M10 sang chế độ Pedestrian (người đi bộ) để bám sóng tốt hơn khi SNR thấp
-      const uint8_t dynPedestrian[9] = {
-        0x00, 0x01, 0x00, 0x00,       // version=0, layer=RAM (0x01)
-        0x21, 0x00, 0x11, 0x20,       // key CFG-NAVSPG-DYNMODEL (0x20110021)
-        0x03                          // 3 = PEDESTRIAN
-      };
-      writeUbxPacket(0x06, 0x8A, dynPedestrian, sizeof(dynPedestrian));
-
       int32_t latE7 = 160738000L;   // 16.0738° N
       int32_t lngE7 = 1081499000L;  // 108.1499° E
       int32_t altCm = 1500L;        // 15 m
@@ -337,7 +341,7 @@ namespace {
 void gpsSetup() {
   Serial2.setRxBufferSize(4096);
   Serial2.begin(GPS_BAUD, SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX);
-  Serial.printf("🛰 GPS NEO-M10 UART2 (RX=%d, TX=%d) @ %lu baud\n",
+  Serial.printf("🛰 GPS UART2 (RX=%d, TX=%d) @ %lu baud (NEO-6M/8M/M10)\n",
                 PIN_GPS_RX, PIN_GPS_TX, (unsigned long)GPS_BAUD);
 }
 
@@ -357,7 +361,7 @@ void gpsTask(void*) {
       gotBytes = true;
     }
     gpsAutoBaud();
-    gpsConfigureTimepulse();
+    gpsConfigureReceiver();
     gpsMaybeSendAiding();
 
     uint32_t now = millis();

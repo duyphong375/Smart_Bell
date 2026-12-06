@@ -16,7 +16,7 @@
 
 #define GPS_RX   16
 #define GPS_TX   17
-#define GPS_BAUD 9600   // Khớp module GPS hiện tại (đổi thành 38400 nếu dùng NEO-M10 chuẩn 38400)
+#define GPS_BAUD 38400  // Mặc định chuẩn NEO-M10 (đổi thành 9600 nếu mạch breakout flash sẵn 9600)
 
 TinyGPSPlus gps;
 

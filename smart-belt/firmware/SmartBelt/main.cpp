@@ -4,7 +4,7 @@
  * Phần cứng:
  *   - MCU   : ESP32 DevKit V1 (30 chân)
  *   - IMU   : MPU6050 / GY-521 (I2C: SDA=GPIO21, SCL=GPIO22, ±16 g, ±2000 °/s, 50 Hz)
- *   - GPS   : u-blox NEO-M10 (UART2: RX2=GPIO16 <- TX, TX2=GPIO17 -> RX, 38400 baud)
+ *   - GPS   : u-blox NEO-6M / NEO-8M / NEO-M10 (UART2: RX2=GPIO16 <- TX, TX2=GPIO17 -> RX, 9600/38400 baud)
  *   - Audio : MAX98357A I2S Amplifier (BCLK=GPIO26, LRC=GPIO27, DIN=GPIO25)
  *   - Nút   : BOOT (GPIO0, nối GND) — giữ >= 3 s = SOS, bấm nhanh <= 1 s = CANCEL
  *
@@ -76,15 +76,15 @@ namespace {
     if (g.hasFix || millis() - lastHint < 30000 || millis() < 10000) return;
     lastHint = millis();
     if (g.charsProcessed < 10) {
-      Serial.println("   ⚠ GPS: không nhận byte nào. Kiểm tra TX NEO-M10 -> GPIO16, RX -> GPIO17, GND chung, VCC.");
+      Serial.println("   ⚠ GPS: không nhận byte nào. Kiểm tra TX GPS -> GPIO16, RX -> GPIO17, GND chung, VCC.");
     } else if (g.passedChecksum == 0) {
-      Serial.println("   ⚠ GPS: toàn rác -> đang tự dò baud (38400/9600/115200); gõ 'g' để xem NMEA thô.");
+      Serial.println("   ⚠ GPS: toàn rác -> đang tự dò baud (9600/38400/115200); gõ 'g' để xem NMEA thô.");
     } else if (g.rawFixRecent) {
-      Serial.println("   ⚠ GPS: NEO-M10 đã fix nhưng TinyGPSPlus không đọc được -> cập nhật TinyGPSPlus >= 1.0.3!");
+      Serial.println("   ⚠ GPS: module đã fix nhưng TinyGPSPlus không đọc được -> cập nhật TinyGPSPlus >= 1.0.3!");
     } else if (g.tracking == 0) {
       Serial.println("   ⚠ GPS: chưa thu sóng vệ tinh. Đưa anten ra ngoài trời/sát cửa sổ, mặt gốm hướng lên trời.");
     } else {
-      Serial.printf("   ⏳ GPS: thu %d vệ tinh (đa hệ), mạnh nhất %d dB. Cần >= 4 vệ tinh ổn định.\n", g.tracking, g.bestSnr);
+      Serial.printf("   ⏳ GPS: thu %d vệ tinh, mạnh nhất %d dB. Cần >= 4 vệ tinh ổn định.\n", g.tracking, g.bestSnr);
     }
   }
 }
@@ -93,7 +93,7 @@ void appSetup() {
   Serial.begin(115200);
   delay(200);
   Serial.println("\n====================================================");
-  Serial.printf("  Smart Belt %s (NEO-M10 + MAX98357A + Hotspot)\n", DEVICE_CODE);
+  Serial.printf("  Smart Belt %s (GPS u-blox + MAX98357A + Hotspot)\n", DEVICE_CODE);
   Serial.println("====================================================");
 
   sharedStateInit();

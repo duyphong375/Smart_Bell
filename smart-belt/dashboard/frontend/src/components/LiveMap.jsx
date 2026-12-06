@@ -251,7 +251,7 @@ export default function LiveMap({
         {located.length === 0 && (
           <div className="pointer-events-none absolute inset-x-4 bottom-14 z-[500] flex items-center gap-3 rounded-md border bg-card px-4 py-3 text-sm shadow-float">
             <GpsSlash size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-            Chưa có đai nào gửi vị trí GPS. Ngoài trời, NEO-6M cần 1 đến 3 phút để bắt sóng lần đầu.
+            Chưa có đai nào gửi vị trí GPS. Ngoài trời, NEO-M10 cần 1 đến 3 phút để bắt sóng lần đầu.
           </div>
         )}
       </div>

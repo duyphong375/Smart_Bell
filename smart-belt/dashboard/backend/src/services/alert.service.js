@@ -5,8 +5,8 @@ const realtimeService = require('./realtime.service');
 const FALL_THRESHOLD = parseFloat(process.env.FALL_THRESHOLD) || 0.8;
 const CANCEL_TIMEOUT = (parseInt(process.env.CANCEL_TIMEOUT_SEC) || 15) * 1000;
 const AUTO_SILENCE_ON_STABLE_Z = process.env.AUTO_SILENCE_ON_STABLE_Z !== 'false';
-const STABLE_Z_CANCEL_SEC = Math.max(1, parseInt(process.env.STABLE_Z_CANCEL_SEC, 10) || 5);
-const STABLE_Z_RESOLVE_SEC = Math.max(2, parseInt(process.env.STABLE_Z_RESOLVE_SEC, 10) || 5);
+const STABLE_Z_CANCEL_SEC = Math.max(1, parseInt(process.env.STABLE_Z_CANCEL_SEC, 10) || 3);
+const STABLE_Z_RESOLVE_SEC = Math.max(2, parseInt(process.env.STABLE_Z_RESOLVE_SEC, 10) || 3);
 
 function parseUpAxis(spec) {
   const s = String(spec || '+z').trim().toLowerCase();
@@ -55,10 +55,10 @@ function isBatchStableUpright(samples) {
   const meanGyro = sumGyro / count;
 
   const stable = (
-    meanUp >= 0.78 && meanUp <= 1.22 &&
-    zRange <= 0.35 &&
-    peakSvm <= 1.45 && minSvm >= 0.65 &&
-    meanGyro <= 35
+    meanUp >= 0.72 && meanUp <= 1.25 &&
+    zRange <= 0.45 &&
+    peakSvm <= 1.60 && minSvm >= 0.60 &&
+    meanGyro <= 45
   );
 
   return { stable, meanUp, zRange, peakSvm, meanGyro };
